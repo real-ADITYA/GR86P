@@ -7,6 +7,7 @@ Everything the browser needs is in web/, built on the Mac (see README), so nothi
 /live    Server-Sent Events: batches of {"t": now, "c": [[t, id, "hex"], ...], "g": [[t, "$GP..."], ...]}
          with times in µs on this machine's monotonic clock
 /state   a small JSON status (also the session number and the last GNSS position the cockpit uses), for checking from a shell
+POST /display/reset   switch the HDMI output off and on again (the cockpit sends it on CANCEL x 5, for a black screen)
 
 CAN is read from SocketCAN directly (several readers are fine), and GNSS by following the logger's newest
 sessions/NNNN/gnss.log, because the logger owns the serial port. A display failure can never stop recording.
@@ -18,6 +19,7 @@ import heapq
 import json
 import mimetypes
 import os
+import subprocess
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -267,6 +269,28 @@ def byte_range(header, size):
     return (start, end) if 0 <= start <= end < size else None
 
 
+DISPLAY_RESET = "/usr/local/bin/86dash-display-reset"
+_display_reset = threading.Lock()
+
+
+def reset_display():
+    """Starts 86dash-display-reset in the background; False if one is already running or it is not installed."""
+    if not os.path.exists(DISPLAY_RESET) or not _display_reset.acquire(blocking=False):
+        return False
+
+    def run():
+        try:
+            subprocess.run([DISPLAY_RESET], timeout=30, stdin=subprocess.DEVNULL,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except (OSError, subprocess.SubprocessError):
+            pass
+        finally:
+            _display_reset.release()
+
+    threading.Thread(target=run, daemon=True).start()
+    return True
+
+
 def web_file(url_path):
     """The file under web/ for a URL path, or None (never anything outside web/)."""
     rel = url_path.split("?", 1)[0].lstrip("/") or "index.html"
@@ -319,8 +343,14 @@ class Handler(BaseHTTPRequestHandler):
                 self.wfile.write(chunk)
                 left -= len(chunk)
 
-    def send_body(self, body, kind):
-        self.send_response(200)
+    def do_POST(self):
+        if self.path.split("?", 1)[0] != "/display/reset":
+            return self.send_error(404)
+        started = reset_display()
+        return self.send_body(json.dumps({"started": started}).encode(), "application/json", 202 if started else 409)
+
+    def send_body(self, body, kind, status=200):
+        self.send_response(status)
         self.send_header("Content-Type", kind)
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body)))

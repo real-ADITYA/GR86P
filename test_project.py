@@ -128,6 +128,44 @@ class DashboardStartupTests(unittest.TestCase):
         self.assertEqual(run(query.replace("60.00*+", "60.00 +").replace("60.00 \n", "60.00*\n", 1)), [])
         self.assertEqual(run(query.replace("   1280x400      60.00 \n", "")), [])
 
+    def test_display_reset_is_installed_run_at_boot_and_served(self):
+        import subprocess
+        script = ROOT / "86DASH/display-reset.sh"
+        kiosk = (ROOT / "86DASH/kiosk.sh").read_text(encoding="utf-8")
+        installer = (ROOT / "install.sh").read_text(encoding="utf-8")
+        self.assertEqual(subprocess.run(["sh", "-n", str(script)]).returncode, 0)
+        self.assertIn('"$SOURCE_ROOT/86DASH/display-reset.sh" /usr/local/bin/86dash-display-reset', installer)
+        self.assertIn("/usr/local/bin/86dash-display-reset", kiosk)
+        self.assertEqual(dashboard.DISPLAY_RESET, "/usr/local/bin/86dash-display-reset")
+        text = script.read_text(encoding="utf-8")
+        self.assertIn("--off", text)
+        self.assertIn("--mode 1280x400 --rate 60 --primary", text)
+
+    def test_display_reset_runs_one_at_a_time(self):
+        gate = threading.Event()
+        calls = []
+
+        def slow(*args, **kwargs):
+            calls.append(args)
+            gate.wait(2)
+
+        with patch.object(dashboard.os.path, "exists", return_value=True), \
+                patch.object(dashboard.subprocess, "run", side_effect=slow):
+            self.assertTrue(dashboard.reset_display())
+            self.assertFalse(dashboard.reset_display(), "a second press while one is running is refused")
+            gate.set()
+            for _ in range(100):
+                if not dashboard._display_reset.locked():
+                    break
+                time.sleep(0.01)
+            self.assertTrue(dashboard.reset_display())
+            gate.set()
+        for _ in range(100):
+            if not dashboard._display_reset.locked():
+                break
+            time.sleep(0.01)
+        self.assertEqual(len(calls), 2)
+
     def test_dashboard_service_does_not_wait_for_logger(self):
         service = (ROOT / "86DASH/86dash.service").read_text(encoding="utf-8")
         self.assertNotIn("After=86log.service", service)

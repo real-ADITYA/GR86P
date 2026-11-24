@@ -26,6 +26,9 @@ fit_display() {
     done
 }
 fit_display
+# The panel sometimes stays black after boot until its output is switched off and on again: do that once now
+# (CANCEL x 5 on the stalk does it again later, through 86DASH).
+LOG="$LOG" /usr/local/bin/86dash-display-reset
 command -v xrandr >/dev/null && xrandr --query >> "$LOG" 2>&1
 ( while sleep 5; do fit_display; done ) &
 

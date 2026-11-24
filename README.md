@@ -15,7 +15,8 @@ GR86P/
 SocketCAN and NMEA data, and marks whether each session closed cleanly.
 `86DASH` is the 86SIM OEM+ cockpit (the `86style-dash` branch of 86SIM) running
 live, in four views stepped with the cruise stalk (RES/+ next and SET/−
-previous with cruise off; CANCEL × 3 starts or ends the dash):
+previous with cruise off; CANCEL × 3 starts or ends the dash; CANCEL × 5
+resets a black screen, see below):
 
 - **Track** and **Engineering**: the car on the Richmond 3D map, a raw CAN
   monitor and the decoded instruments;
@@ -130,6 +131,14 @@ in whatever mode the screen lists first, for example after another monitor was
 plugged in. The kiosk launcher now selects 1280×400 whenever the screen offers
 it and it is not already active, at start and every 5 s (so reconnecting the
 panel fixes itself), and logs what it saw in `/tmp/86dash-kiosk.log`.
+
+The panel sometimes stays black after boot until its HDMI output is switched
+off and on again. `86dash-display-reset` (from `86DASH/display-reset.sh`) does
+that (`--off`, 2 s, then `--mode 1280x400 --rate 60 --primary`): the kiosk
+runs it once when X starts, and tapping CANCEL five times on the stalk (cruise
+not engaged, taps under 0.6 s apart) runs it again through 86DASH
+(`POST /display/reset`). It picks the connected output that offers 1280×400,
+else `HDMI-2`; set `GR86_DISPLAY_OUTPUT` to force one.
 
 To see what the panel offers and what is active:
 

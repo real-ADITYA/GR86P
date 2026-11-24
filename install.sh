@@ -85,6 +85,7 @@ set_dietpi_setting SOFTWARE_CHROMIUM_AUTOSTART_URL http://127.0.0.1:8086/
 CHROMIUM_AUTOSTART=/var/lib/dietpi/dietpi-software/installed/chromium-autostart.sh
 # Both live outside GR86P so the kiosk user can run them even if GR86P is in /root.
 install -m 0755 "$SOURCE_ROOT/86DASH/kiosk.sh" /usr/local/bin/86dash-kiosk
+install -m 0755 "$SOURCE_ROOT/86DASH/display-reset.sh" /usr/local/bin/86dash-display-reset
 install -D -m 0644 "$SOURCE_ROOT/86DASH/wait.html" /usr/local/share/86dash/wait.html
 install -m 0755 "$SOURCE_ROOT/86DASH/chromium-autostart.sh" "$CHROMIUM_AUTOSTART"
 
