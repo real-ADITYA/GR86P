@@ -2,10 +2,10 @@
 
 ![dashboard](docs/dashboard.png)
 
-raspberry pi 5 + toyota gr86
+my MAIN side project which is a raspberry pi 5 connected to my toyota gr86!
 
-- live dashboard, 1280×400
-- can + gps logger
+live dashboard, 1280×400
+- canbus + gnss logger
 - fully offline
 
 [technical overview](docs/technical.md)
