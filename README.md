@@ -13,22 +13,14 @@ GR86P/
 
 `86LOG` is the critical process. It owns the GNSS serial device, records raw
 SocketCAN and NMEA data, and marks whether each session closed cleanly.
-`86DASH` is the 86SIM OEM+ cockpit (the `86style-dash` branch of 86SIM) running
-live, in four views stepped with the cruise stalk (RES/+ next and SET/−
-previous with cruise off; CANCEL × 3 starts or ends the dash; CANCEL × 5
-resets a black screen, see below):
+`86DASH` is the 86SIM OEM+ cockpit running live, in two views stepped with the
+cruise stalk (RES/+ next and SET/− previous with cruise off; CANCEL × 3 starts
+or ends the dash; CANCEL × 5 resets a black screen, see below):
 
-- **Track** and **Engineering**: the car on the Richmond 3D map, a raw CAN
-  monitor and the decoded instruments;
-- **Live**: the GR86 model full width, driven by CAN alone (no GNSS needed),
-  at night in heavy rain, with street light sweeping over the car and pooling
-  on the wet road at the car's real speed and through its real turns, a faint
-  city glow on the horizon that changes tint as you drive (no map), a contact
-  shadow and the car's own lamps (brake, turn, reverse, from CAN) spilling on
-  the road, a chase camera that pulls back and widens a little with speed and
-  closes in under braking, glowing lamps, and a small telemetry overlay;
-- **Drive Stats**: this drive's time, distance, speeds, peak rpm and gear
-  changes, and an experimental shift analysis that scores each gear change.
+- **Live**: the GR86 model driven by CAN, with a small map, the raw CAN monitor,
+  the decoded instruments and the estimated-mpg game beside it;
+- **Discover**: finds an unknown control's CAN bits (CANCEL × 2 starts a recording).
+
 `86DASH/server.py` serves the built cockpit from `86DASH/web/` and streams the
 car to it: it reads SocketCAN itself and follows the logger's newest
 `gnss.log`, so a display failure cannot stop recording. Everything the browser
@@ -53,8 +45,8 @@ were live:
 python3 86DASH/server.py --replay ~/gr86p-sessions-20261009-095840/sessions/0580 --from 627
 ```
 
-Then open `http://127.0.0.1:8086/` (keys: 1–4 or T/E/L/S views, ] and [ next
-and previous, G start/end sequence, A shift animation on/off). Run
+Then open `http://127.0.0.1:8086/` (keys: 1–2 or L/D views, ] and [ next
+and previous, G start/end sequence, Enter start/stop a Discover recording). Run
 the hardware logger with:
 
 ```sh
