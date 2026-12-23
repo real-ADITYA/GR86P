@@ -41,7 +41,7 @@ if [[ ! -x /usr/bin/chromium ]]; then
     "$DIETPI_SOFTWARE" install 113
 fi
 if [[ ! -f $SOURCE_ROOT/86DASH/web/index.html ]]; then
-    echo "86DASH/web is missing: build the cockpit on the Mac first (see README)." >&2
+    echo "86DASH/web is missing: build the cockpit on the Mac first (see docs/technical.md)." >&2
     exit 1
 fi
 

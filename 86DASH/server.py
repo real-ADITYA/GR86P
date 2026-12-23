@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """86DASH: serves the 86SIM cockpit (web/) and streams the car's live CAN and GNSS to it.
 
-Everything the browser needs is in web/, built on the Mac (see README), so nothing here touches the network.
+Everything the browser needs is in web/, built on the Mac (see docs/technical.md), so nothing here touches the network.
 
 /        the cockpit (web/index.html; open /?oem&live)
 /live    Server-Sent Events: batches of {"t": now, "c": [[t, id, "hex"], ...], "g": [[t, "$GP..."], ...]}
@@ -400,7 +400,7 @@ def main():
                         help="with --replay: start this many seconds into the session")
     args = parser.parse_args()
     if not (WEB / "index.html").exists():
-        raise SystemExit(f"{WEB}/index.html is missing: build the cockpit into 86DASH/web first (see README)")
+        raise SystemExit(f"{WEB}/index.html is missing: build the cockpit into 86DASH/web first (see docs/technical.md)")
     if args.replay:
         global SESSION_NAME, REPLAY_DIR
         SESSION_NAME = args.replay.name
