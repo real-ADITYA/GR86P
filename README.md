@@ -8,4 +8,7 @@ live dashboard, 1280×400
 - canbus + gnss logger
 - fully offline
 
+if youre wondering about claude...
+my use of agentic AI helps tremendously with reverse engineering and UI design
+
 [technical overview](docs/technical.md)
