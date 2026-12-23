@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>86SIM</title>
+    <style>
+      :root { color-scheme: dark; --fg: #d9dde2; --dim: #7c838c; --panel: rgba(12, 14, 17, 0.72); --line: rgba(255, 255, 255, 0.08); }
+      html, body { margin: 0; height: 100%; background: #060708; color: var(--fg); font: 13px/1.4 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+      #app { position: fixed; inset: 0; overflow: hidden; }
+      canvas { touch-action: none; }
+      /* The GR86 studio inset (worldDrive.ts) when no presentation gives its own element. */
+      .car-view { position: absolute; left: 16px; bottom: 76px; width: min(380px, 34vw); aspect-ratio: 16 / 10; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5); cursor: grab; touch-action: none; }
+      .car-view[hidden] { display: none; }
+      .car-view span { position: absolute; top: 8px; left: 10px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: var(--dim); pointer-events: none; }
+      @media (max-width: 600px) { .car-view { width: calc(50% - 18px); bottom: 104px; left: 12px; } }
+    </style>
+    <script type="module" crossorigin src="/assets/index-gqvnpQ40.js"></script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      // A kiosk has no devtools: any error that stops the page is written on screen instead of leaving it black.
+      (function () {
+        function show(msg) {
+          var d = document.getElementById("fatal") || document.body.appendChild(Object.assign(document.createElement("pre"), { id: "fatal" }));
+          d.style.cssText = "position:fixed;left:0;right:0;bottom:0;margin:0;padding:6px 10px;z-index:99;background:#300;color:#fbb;font:11px/1.4 monospace;white-space:pre-wrap;max-height:50%;overflow:hidden";
+          d.textContent = (d.textContent ? d.textContent + "\n" : "") + msg;
+        }
+        addEventListener("error", function (e) { show("ERROR " + (e.message || (e.target && (e.target.src || e.target.href)) || e)); }, true);
+        addEventListener("unhandledrejection", function (e) { show("ERROR " + (e.reason && (e.reason.stack || e.reason.message) || e.reason)); });
+      })();
+    </script>
+  </body>
+</html>
